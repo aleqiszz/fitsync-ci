@@ -61,7 +61,9 @@ Every `VITE_*` value is visible in the browser. Never put a Supabase service-rol
 
 The app uses `clothing_items`, `wear_log`, and the `wardrobe-images` storage bucket. Row-level security should restrict records and files to their owner.
 
-Run the relevant SQL helpers once in Supabase SQL Editor:
+For a new Supabase project, run `supabase/schema.sql` once in Supabase SQL Editor. It creates both tables, row-level security, the `wardrobe-images` bucket and the login helper in one go.
+
+For an existing project, run the relevant SQL helpers once in Supabase SQL Editor:
 
 - `supabase/account_exists.sql` — optional account-existence helper used by authentication
 - `supabase/add_accessory_types.sql`, `supabase/add_dress_category.sql`, and `supabase/add_occasions.sql` — Wardrobe fields and category options
