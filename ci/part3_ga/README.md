@@ -13,3 +13,12 @@ Put the GA and the integration work here.
 | --- | --- |
 | `similarity`, `compatibility` functions and `handoff/part3/` files | Part 1 |
 | `fuzzy.shopping_check(similarity, versatility_gain)` and `outputs/fuzzy_scores.csv` | Part 2 |
+
+## Outputs Produced
+
+| File | Description |
+| --- | --- |
+| `outputs/ga_wardrobe_results.csv` | Per-wardrobe (`W1`–`W5`) GA selections, full fitness term breakdowns, exhaustive check, and data provenance flags |
+| `outputs/ga_benchmark_30runs.csv` | 30-seed (`0..29`) benchmark comparing GA vs. exhaustive search on 15 candidates (575 combinations, up to 3 picks) |
+| `outputs/ga_convergence.png` | High-DPI convergence curve (mean ± SD over 30 seeds) and GA vs. Exhaustive Optimal bar chart |
+| `outputs/ga_config.json` | GA hyperparameters, fitness weights, and benchmark summary metrics |
