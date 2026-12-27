@@ -63,6 +63,11 @@ create policy "own wear log" on public.wear_log
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
+-- New Supabase projects do not grant table access to signed-in users by default.
+-- RLS above still limits every user to their own rows.
+grant select, insert, update, delete on public.clothing_items to authenticated, service_role;
+grant select, insert, update, delete on public.wear_log to authenticated, service_role;
+
 -- 3. Photo storage: public read (the app uses public URLs), each user writes only in their own folder (<user id>/...)
 insert into storage.buckets (id, name, public)
 values ('wardrobe-images', 'wardrobe-images', true)
