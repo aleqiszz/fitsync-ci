@@ -1,0 +1,59 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.env
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+dist/
+
+ai/data/
+*.zip
+*.npy
+*.csv
+
+# trained models stay on your computer; they are uploaded by gcloud on deploy, not by git
+*.joblib
+emb_cache_*.npz
+polyvore_emb_*.npz
+
+.cache/
+fitsynnpc-main/
+
+# Demo clothing catalog: published with the site by team decision (2026-11-12).
+
+# Local backups of the RunPod worker
+runpod-worker/_backup*/
+
+
+
+# Environment files: only the example is committed
+.env.*
+!.env.example
+
+# CI project (BAXI2123)
+ci/part1_nn/wardrobe_data/
+!ci/**/outputs/*.csv
+.ipynb_checkpoints/

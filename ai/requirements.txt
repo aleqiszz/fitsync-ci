@@ -1,0 +1,17 @@
+
+torch
+torchvision
+transformers
+pillow
+numpy
+scikit-learn==1.6.1
+joblib
+huggingface_hub
+fastapi
+uvicorn[standard]
+python-multipart
+google-genai
+anthropic
+httpx
+pytest
+
