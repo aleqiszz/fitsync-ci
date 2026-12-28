@@ -1,0 +1,41 @@
+scenario_id,similarity_score,versatility_gain,label_alia,label_kavi,label_raga,label_harith,Unnamed: 7,Unnamed: 8,majority,fuzzy_score,fuzzy_verdict
+S01,0.23,0,Skip,Skip,Skip,Skip,,,Skip,25.0,Skip
+S02,0.13,5,Maybe,Buy,Buy,Buy,,,Buy,75.0,Buy
+S03,0.26,8,Buy,Buy,Buy,Buy,,,Buy,79.49,Buy
+S04,0.21,2,Buy,Skip,Maybe,Skip,,,Skip,45.17,Maybe
+S05,0.03,5,Buy,Buy,Buy,Buy,,ISI BERDASARKAN NI :,Buy,75.0,Buy
+S06,0.29,1,Buy,Buy,Skip,Skip,,"similarity_score (0–1): berapa serupa baju ni dengan baju yang dah ada dalam almari. 0 bermaksud langsung tak sama, 1 bermaksud hampir kembar.",Tie,25.0,Skip
+S07,0.23,7,Buy,Buy,Buy,Buy,,versatility_gain (0–10): berapa outfit baru boleh dibentuk kalau beli baju ni.,Buy,72.96,Buy
+S08,0.24,5,Buy,Buy,Buy,Buy,,,Buy,68.82,Maybe
+S09,0.04,3,Buy,Maybe,Maybe,Maybe,,,Maybe,57.55,Maybe
+S10,0.14,2,Buy,Skip,Skip,Skip,,,Skip,44.75,Maybe
+S11,0.11,6,Buy,Buy,Buy,Buy,,,Buy,75.56,Buy
+S12,0.28,7,Buy,Buy,Buy,Buy,,,Buy,65.06,Maybe
+S13,0.19,10,Buy,Buy,Buy,Buy,,,Buy,90.39,Buy
+S14,0.25,4,Buy,Buy,Buy,Buy,,,Buy,67.39,Maybe
+S15,0.52,1,Maybe,Skip,Skip,Skip,,,Skip,25.0,Skip
+S16,0.41,9,Maybe,Buy,Buy,Maybe,,,Tie,75.0,Buy
+S17,0.58,6,Maybe,Maybe,Maybe,Maybe,,,Maybe,56.89,Maybe
+S18,0.33,7,Buy,Buy,Buy,Buy,,,Buy,65.08,Maybe
+S19,0.71,1,Maybe,Maybe,Skip,Skip,,,Tie,23.43,Skip
+S20,0.62,3,Maybe,Maybe,Skip,Maybe,,,Maybe,41.89,Maybe
+S21,0.68,8,Maybe,Maybe,Maybe,Skip,,,Maybe,66.67,Maybe
+S22,0.48,9,Maybe,Maybe,Buy,Buy,,,Tie,75.0,Buy
+S23,0.79,4,Maybe,Maybe,Skip,Skip,,,Tie,26.63,Skip
+S24,0.75,8,Maybe,Maybe,Skip,Skip,,,Tie,57.61,Maybe
+S25,0.96,9,Buy,Skip,Skip,Skip,,,Skip,50.0,Maybe
+S26,0.84,4,Skip,Maybe,Skip,Maybe,,,Tie,25.0,Skip
+S27,0.89,9,Skip,Maybe,Skip,Maybe,,,Tie,50.0,Maybe
+S28,0.81,3,Skip,Buy,Skip,Buy,,,Tie,24.11,Skip
+S29,0.83,2,Skip,Skip,Skip,Skip,,,Skip,20.19,Skip
+S30,0.94,7,Skip,Skip,Skip,Skip,,,Skip,39.53,Skip
+S31,0.95,7,Skip,Skip,Skip,Skip,,,Skip,39.53,Skip
+S32,0.99,1,Skip,Skip,Skip,Skip,,,Skip,8.75,Skip
+S33,0.87,9,Skip,Skip,Skip,Skip,,,Skip,50.0,Maybe
+S34,0.87,2,Skip,Skip,Skip,Skip,,,Skip,20.19,Skip
+S35,0.86,8,Skip,Skip,Skip,Skip,,,Skip,50.0,Maybe
+S36,0.87,0,Skip,Skip,Skip,Skip,,,Skip,9.0,Skip
+S37,0.88,8,Skip,Skip,Skip,Skip,,,Skip,50.0,Maybe
+S38,0.89,8,Skip,Skip,Skip,Skip,,,Skip,50.0,Maybe
+S39,0.9,8,Skip,Skip,Skip,Skip,,,Skip,50.0,Maybe
+S40,0.91,7,Skip,Skip,Skip,Skip,,,Skip,39.53,Skip
