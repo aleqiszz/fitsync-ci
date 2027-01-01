@@ -8,11 +8,19 @@ Three jobs:
 Honest note: the "goes with" rule is color theory + a dress-code check + a no-two-patterns rule.
 It is not a trained model, and every threshold below is a starting point that has not been tuned on user feedback.
 """
+import sys
 from datetime import date, datetime
+from pathlib import Path
 
 import numpy as np
 
 import colortheory
+
+# Part 2 fuzzy inference systems live in ci/part2_fuzzy/fuzzy.py (one copy, shared with the CI notebooks)
+_FUZZY_DIR = Path(__file__).resolve().parents[2] / 'ci' / 'part2_fuzzy'
+if str(_FUZZY_DIR) not in sys.path:
+    sys.path.insert(0, str(_FUZZY_DIR))
+import fuzzy  # noqa: E402
 
 # ---- thresholds (starting points) ----
 PAIR_OK = 72                 # color score at or above this counts as "goes with"
@@ -24,6 +32,9 @@ RARE_MIN_OWNED_DAYS = 45
 DUP_COSINE = 0.88            # Fashion-CLIP similarity at or above this = near-duplicate
 SIMILAR_COSINE = 0.80
 ORPHAN_SHARE = 0.25          # a piece that goes with fewer than this share of its partners is "hard to wear"
+# Bridge from raw Fashion-CLIP cosine to the 0-1 similarity the fuzzy system expects, until the Part 1 similarity
+# model replaces it: cosine 0.60 or less -> 0, 0.80 (old "similar") -> 0.5, 0.88 (old "duplicate") -> 0.7, 1.0 -> 1.
+COS_FLOOR = 0.60
 
 # which kinds of pieces a piece is worn together with
 CORE_PARTNERS = {
@@ -138,8 +149,8 @@ def _partners(item, items):
 
 # ---------------- usage ----------------
 
-def usage_of(items, wears, today):
-    """Per item: wears in the window, total wears, last worn, status."""
+def usage_of_rule(items, wears, today):
+    """Original fixed-threshold version (kept as the Part 4 baseline). Per item: wears, last worn, status."""
     by_item = {}
     for w in wears or []:
         d = _day(w.get('worn_on'))
@@ -170,6 +181,35 @@ def usage_of(items, wears, today):
             'owned_days': owned_days if owned_days != 9999 else None,
             'cost_per_wear': round(float(price) / total, 2) if price and total else None,
         }
+    return rows
+
+
+def usage_of(items, wears, today):
+    """Per item usage, with the status decided by the Part 2 Wear Insight FIS instead of fixed cut-offs.
+
+    Days owned counts from the earliest date we know about: when the item was added, or an earlier wear
+    (a piece added today but worn 183 days ago has been owned at least 183 days).
+    """
+    rows = usage_of_rule(items, wears, today)
+    earliest = {}
+    for w in wears or []:
+        d = _day(w.get('worn_on'))
+        if d:
+            earliest[w.get('item_id')] = min(d, earliest.get(w.get('item_id'), d))
+    for it in items:
+        r = rows[it['id']]
+        r['rule_status'] = r['status']
+        known = [d for d in (earliest.get(it['id']), _day(it.get('last_worn_at'))) if d]
+        owned = r['owned_days']
+        if known:
+            owned = max(owned or 0, (today - min(known)).days)
+        r['owned_days'] = owned
+        n = fuzzy.neglect_check(wear_count_90d=r['recent_wears'], days_owned=owned if owned is not None else 180)
+        r['neglect'], r['neglect_label'] = n['neglect'], n['label']
+        if n['label'] == 'Rarely worn':
+            r['status'] = 'never' if r['total_wears'] == 0 else 'rarely'
+        else:
+            r['status'] = 'new' if r['total_wears'] == 0 else 'active'
     return rows
 
 
@@ -372,13 +412,14 @@ def analyze(items, wears=None, today=None):
         'gaps': find_gaps(items),
         'breakdown': breakdowns(items),
         'versatility': {i['id']: {'matches': vers[i['id']]['matches'], 'of': vers[i['id']]['of']} for i in items},
-        'method': 'Color theory, dress code, and a no-two-patterns rule decide what goes together. Thresholds are untuned starting points.',
+        'method': 'Color theory, dress code, and a no-two-patterns rule decide what goes together. A fuzzy system decides which pieces are rarely worn.',
     }
 
 
 # ---------------- smart shopping ----------------
 
-def shopping_check(candidate, items, wears=None, today=None):
+def shopping_check_rule(candidate, items, wears=None, today=None):
+    """Original point-based version (kept as the Part 4 baseline)."""
     today = _day(today) or date.today()
     items = [i for i in items if i.get('id') and i.get('category') and i.get('id') != candidate.get('id')]
     cand = {**candidate, 'id': candidate.get('id') or '_candidate'}
@@ -386,7 +427,7 @@ def shopping_check(candidate, items, wears=None, today=None):
     if cat not in CORE_PARTNERS:
         return {'verdict': 'unknown', 'score': 0, 'headline': 'Choose what kind of piece it is first.', 'reasons': [], 'matches': [],
                 'duplicates': [], 'new_outfits': 0}
-    use = usage_of(items, wears, today)
+    use = usage_of_rule(items, wears, today)
     partners = _partners(cand, items)
     ok = [p for p in partners if goes_with(cand, p)]
     share = len(ok) / len(partners) if partners else None
@@ -499,4 +540,51 @@ def shopping_check(candidate, items, wears=None, today=None):
         'new_outfits': new_outfits, 'base_outfits': base_pairs,
         'duplicates': sims[:4], 'fills_gap': filled['title'] if filled else None, 'price_note': price_note,
         'method': 'Rules plus Fashion-CLIP similarity. Not a trained buying model; the numbers are untuned starting points.',
+    }
+
+
+def _max_similarity(candidate, items):
+    """Highest similarity (0-1) between the candidate and an owned piece of the same kind."""
+    cat = candidate.get('category')
+    best = 0.0
+    for o in items:
+        if o.get('id') == candidate.get('id') or o.get('category') != cat:
+            continue
+        if cat == 'accessory' and (o.get('subtype') or None) != (candidate.get('subtype') or None):
+            continue
+        cos = _cosine(candidate.get('embedding'), o.get('embedding'))
+        if cos is not None:
+            sim = (cos - COS_FLOOR) / (1 - COS_FLOOR)
+        else:                                        # no embeddings: same color family and pattern counts as near-duplicate
+            close = colortheory.valid_hex(o.get('color', '')) and colortheory.valid_hex(candidate.get('color', '')) \
+                and _rgb_dist(o['color'], candidate['color']) < 45
+            same_pattern = (o.get('pattern') or 'plain') == (candidate.get('pattern') or 'plain')
+            sim = 0.9 if close and same_pattern else 0.0
+        best = max(best, min(1.0, max(0.0, sim)))
+    return best
+
+
+def shopping_check(candidate, items, wears=None, today=None):
+    """Smart shopping with the Part 2 Shopping FIS deciding the score and verdict.
+
+    The rule version still supplies the context shown to the user (matches, duplicates, gaps, price note).
+    """
+    base = shopping_check_rule(candidate, items, wears, today)
+    if base['verdict'] == 'unknown':
+        return base
+    sim = _max_similarity(candidate, items)
+    f = fuzzy.shopping_check(similarity=sim, versatility_gain=base['new_outfits'])
+    score, verdict = int(round(f['suitability'])), f['verdict'].lower()
+    has_dup = any(d['level'] == 'duplicate' for d in base['duplicates'])
+    headline = {'buy': 'Good buy: it fits what you own.',
+                'maybe': 'Maybe: it works, but think about it.',
+                'skip': 'Probably skip: you already own something like it.' if has_dup or sim >= 0.7
+                else 'Probably skip: it does not add much to what you own.'}[verdict]
+    return {
+        **base,
+        'score': score, 'verdict': verdict, 'headline': headline,
+        'reasons': [{'type': 'info', 'text': f['reason']}] + base['reasons'],
+        'similarity': round(sim, 2),
+        'rule_score': base['score'], 'rule_verdict': base['verdict'],
+        'method': 'Fuzzy logic (Mamdani) weighs similarity to what you own against how many new outfits the piece adds.',
     }

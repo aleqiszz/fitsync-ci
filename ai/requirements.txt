@@ -15,3 +15,5 @@ anthropic
 httpx
 pytest
 
+scikit-fuzzy
+networkx

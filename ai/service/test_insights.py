@@ -52,4 +52,17 @@ print('duplicate ok:', dup['headline'])
 assert I.analyze([], [], TODAY)['summary']['items'] == 0
 assert I.analyze(W[:2], [], TODAY)['gaps'][0]['kind'] == 'size'
 assert I.shopping_check({'category': 'hat'}, W, [], TODAY)['verdict'] == 'unknown'
+# ---- Part 2 fuzzy integration ----
+u = I.usage_of(W, WEARS, I._day(TODAY))
+assert all('neglect' in r and 'neglect_label' in r and 'rule_status' in r for r in u.values())
+# a piece added today but worn 183 days ago has been owned 183 days, so it is rarely worn (the old rule missed it)
+old_top = item('p1', 'top', '#c1121f', wc=1, added=TODAY, pattern='dots')
+u2 = I.usage_of(W + [old_top], WEARS + [{'item_id': 'p1', 'worn_on': '2026-05-06'}], I._day(TODAY))
+assert u2['p1']['rule_status'] == 'active' and u2['p1']['status'] == 'rarely', u2['p1']
+# verdict and score now come from the fuzzy system; the old ones are kept alongside
+assert 'rule_score' in a and 'similarity' in a and a['reasons'][0]['type'] == 'info'
+assert dup['verdict'] == 'skip' and dup['similarity'] == 1.0, dup['verdict']
+# the rule baselines still run on their own
+assert I.shopping_check_rule(black, W, WEARS, TODAY)['score'] == 95
+assert I.usage_of_rule(W, WEARS, I._day(TODAY))['b1']['status'] == 'rarely'
 print('all insights tests passed')
