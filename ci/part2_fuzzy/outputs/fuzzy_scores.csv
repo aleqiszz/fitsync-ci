@@ -1,11 +1,11 @@
 item_id,wardrobe_id,similarity_score,versatility_gain,suitability,verdict,reason
-W1-I11,W1,0.004,9,91.389,Buy,Little overlap with what you own; adds 9 new outfit(s).
-W1-I12,W1,0.032,3,57.553,Maybe,Little overlap with what you own; adds 3 new outfit(s).
-W2-I09,W2,0.0,3,57.553,Maybe,Little overlap with what you own; adds 3 new outfit(s).
+W1-I11,W1,0.004,9,91.666,Buy,Little overlap with what you own; adds 9 new outfit(s).
+W1-I12,W1,0.032,3,75.0,Buy,Little overlap with what you own; adds 3 new outfit(s).
+W2-I09,W2,0.0,3,75.0,Buy,Little overlap with what you own; adds 3 new outfit(s).
 W2-I10,W2,0.0,1,25.0,Skip,Little overlap with what you own; adds 1 new outfit(s).
-W3-I09,W3,0.025,3,57.553,Maybe,Little overlap with what you own; adds 3 new outfit(s).
-W3-I10,W3,0.0,3,57.553,Maybe,Little overlap with what you own; adds 3 new outfit(s).
-W4-I10,W4,0.024,3,57.553,Maybe,Little overlap with what you own; adds 3 new outfit(s).
+W3-I09,W3,0.025,3,75.0,Buy,Little overlap with what you own; adds 3 new outfit(s).
+W3-I10,W3,0.0,3,75.0,Buy,Little overlap with what you own; adds 3 new outfit(s).
+W4-I10,W4,0.024,3,75.0,Buy,Little overlap with what you own; adds 3 new outfit(s).
 W4-I11,W4,0.002,1,25.0,Skip,Little overlap with what you own; adds 1 new outfit(s).
-W5-I10,W5,0.004,4,75.0,Buy,Little overlap with what you own; adds 4 new outfit(s).
-W5-I11,W5,0.002,2,44.753,Maybe,Little overlap with what you own; adds 2 new outfit(s).
+W5-I10,W5,0.004,4,77.976,Buy,Little overlap with what you own; adds 4 new outfit(s).
+W5-I11,W5,0.002,2,53.723,Maybe,Little overlap with what you own; adds 2 new outfit(s).

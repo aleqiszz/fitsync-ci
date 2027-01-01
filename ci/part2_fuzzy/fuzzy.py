@@ -11,7 +11,7 @@ For integration (Part 3), the two calls to use are:
 
     from fuzzy import shopping_check, neglect_check
     shopping_check(similarity=0.02, versatility_gain=9)
-    # {'suitability': 91.4, 'verdict': 'Buy', 'reason': 'Little overlap with what you own; adds 9 new outfit(s).'}
+    # {'suitability': 91.6, 'verdict': 'Buy', 'reason': 'Little overlap with what you own; adds 9 new outfit(s).'}
     neglect_check(wear_count_90d=0, days_owned=120)
     # {'wear_rate_30d': 0.0, 'neglect': 83.3, 'label': 'Rarely worn'}
 
@@ -45,12 +45,13 @@ versatility = ctrl.Antecedent(vers_u, "versatility")
 suitability = ctrl.Consequent(suit_u, "suitability", defuzzify_method="centroid")
 
 similarity["low"] = fuzz.trimf(sim_u, [0, 0, 0.4])
-similarity["medium"] = fuzz.trimf(sim_u, [0.2, 0.5, 0.8])
-similarity["high"] = fuzz.trimf(sim_u, [0.6, 1, 1])
+similarity["medium"] = fuzz.trimf(sim_u, [0.2, 0.5, 0.9])
+similarity["high"] = fuzz.trimf(sim_u, [0.5, 1, 1])
 
-versatility["low"] = fuzz.trimf(vers_u, [0, 0, 4])
-versatility["medium"] = fuzz.trimf(vers_u, [1, 4.5, 8])
-versatility["high"] = fuzz.trimf(vers_u, [5, 10, 10])
+# Stylists' "three outfit" and "five outfit" rules: below 3 new outfits is low, 5 or more is fully high.
+versatility["low"] = fuzz.trimf(vers_u, [0, 0, 3])
+versatility["medium"] = fuzz.trimf(vers_u, [1, 3, 5])
+versatility["high"] = fuzz.trapmf(vers_u, [3, 5, 10, 10])
 
 suitability["very_low"] = fuzz.trimf(suit_u, [0, 0, 25])
 suitability["low"] = fuzz.trimf(suit_u, [0, 25, 50])
@@ -66,7 +67,7 @@ shopping_rules = [
     ctrl.Rule(_S["medium"] & _V["high"], _O["high"]),
     ctrl.Rule(_S["medium"] & _V["medium"], _O["medium"]),
     ctrl.Rule(_S["medium"] & _V["low"], _O["low"]),
-    ctrl.Rule(_S["high"] & _V["high"], _O["medium"]),
+    ctrl.Rule(_S["high"] & _V["high"], _O["low"]),          # a near-duplicate stays a poor buy, however versatile
     ctrl.Rule(_S["high"] & _V["medium"], _O["low"]),
     ctrl.Rule(_S["high"] & _V["low"], _O["very_low"]),
 ]
