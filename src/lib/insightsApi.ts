@@ -106,3 +106,44 @@ export const checkPurchase = (candidate: Partial<InsightItemRow>, items: Insight
     items: items.map(i => strip(i, { embedding: true })),
     wears,
   })
+export interface OptimizeCandidateSummary {
+  id: string
+  name: string
+  price: number
+  used_fallback_price: boolean
+  score: number
+  verdict: string
+  new_outfits: number
+  similarity: number
+  fills_gap: string | null
+  selected: boolean
+}
+
+export interface OptimizeResult {
+  selected_ids: string[]
+  selected_indices: number[]
+  chromosome: number[]
+  fitness: number
+  total_cost: number
+  budget: number
+  max_picks: number
+  within_budget: boolean
+  runtime_ms: number
+  candidates: OptimizeCandidateSummary[]
+  method: string
+}
+
+export const optimizeShopping = (
+  candidates: InsightItemRow[],
+  items: InsightItemRow[],
+  wears: WearRow[],
+  budget = 150,
+  maxPicks = 3,
+) =>
+  post<OptimizeResult>('/shopping-optimize', {
+    candidates: candidates.map(c => strip(c, { embedding: true })),
+    items: items.map(i => strip(i, { embedding: true })),
+    wears,
+    budget,
+    max_picks: maxPicks,
+  })

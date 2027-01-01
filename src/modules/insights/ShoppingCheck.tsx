@@ -1,7 +1,7 @@
 import { useMemo, useState, type ChangeEvent } from 'react'
 import { useAuth } from '../../lib/auth'
 import { suggestTags } from '../../lib/ai'
-import { checkPurchase, type InsightItemRow, type ShoppingResult, type WearRow } from '../../lib/insightsApi'
+import { checkPurchase, optimizeShopping, type InsightItemRow, type OptimizeResult, type ShoppingResult, type WearRow } from '../../lib/insightsApi'
 import { deleteWardrobeItem, removeWardrobePhoto, saveWardrobeItem, updateWardrobeItem } from '../../lib/wardrobeRepository'
 import { ACCESSORY_TYPES, CATEGORIES, FORMALITY, ALL_PATTERNS, labelOf } from '../wardrobe/options'
 import { Input, Select } from '../../components/Field'
@@ -34,6 +34,11 @@ export default function ShoppingCheck({ owned, wears, onChanged }: { owned: Insi
   const [result, setResult] = useState<ShoppingResult | null>(null)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const [budget, setBudget] = useState('150')
+  const [maxPicks, setMaxPicks] = useState('3')
+  const [bundle, setBundle] = useState<OptimizeResult | null>(null)
+  const [optimizing, setOptimizing] = useState(false)
+
 
   const byId = useMemo(() => new Map(owned.map(i => [i.id, i])), [owned])
   const set = (patch: Partial<Draft>) => { setDraft(d => ({ ...d, ...patch })); setResult(null) }
@@ -129,6 +134,17 @@ export default function ShoppingCheck({ owned, wears, onChanged }: { owned: Insi
     setBusy(false)
   }
 
+  async function optimize() {
+    if (candidates.length === 0) return
+    setOptimizing(true); setError('')
+    try {
+      setBundle(await optimizeShopping(candidates, owned, wears, Number(budget) || 150, Number(maxPicks) || 3))
+    } catch {
+      setError('Could not run the budget optimizer. Check that the AI service is running.')
+    }
+    setOptimizing(false)
+  }
+
   const patternOptions = ALL_PATTERNS.some(p => p.value === draft.pattern) ? ALL_PATTERNS : [...ALL_PATTERNS, { value: draft.pattern, label: draft.pattern, hint: '' }]
 
   return (
@@ -183,26 +199,68 @@ export default function ShoppingCheck({ owned, wears, onChanged }: { owned: Insi
 
       {result && <Result r={result} byId={byId} />}
 
-      <Card className='space-y-3'>
-        <h2 className='font-semibold'>Your thinking-of-buying list ({candidates.length})</h2>
+            <Card className='space-y-3'>
+        <div className='flex flex-wrap items-end justify-between gap-3'>
+          <h2 className='font-semibold'>Your thinking-of-buying list ({candidates.length})</h2>
+          {candidates.length > 0 && (
+            <div className='flex flex-wrap items-end gap-2'>
+              <label className='text-xs text-muted'>
+                Budget (RM)
+                <Input type='number' min='1' value={budget} onChange={e => setBudget(e.target.value)} className='mt-1 w-24' />
+              </label>
+              <label className='text-xs text-muted'>
+                Max items
+                <Input type='number' min='1' max='10' value={maxPicks} onChange={e => setMaxPicks(e.target.value)} className='mt-1 w-20' />
+              </label>
+              <Button onClick={() => void optimize()} disabled={optimizing || busy}>
+                {optimizing ? 'Optimizing…' : 'Pick best bundle (GA)'}
+              </Button>
+            </div>
+          )}
+        </div>
+
+        {bundle && (
+          <div className='space-y-1 rounded-lg border border-green-600/30 bg-green-50/60 p-3 text-sm'>
+            <div className='font-medium'>
+              {bundle.selected_ids.length > 0
+                ? `Best bundle: ${bundle.selected_ids.length} item(s) · RM ${bundle.total_cost.toFixed(2)} / RM ${bundle.budget.toFixed(2)} · Fitness ${bundle.fitness}`
+                : `No items fit within RM ${bundle.budget.toFixed(2)} (or none improved your wardrobe).`}
+            </div>
+            <div className='text-xs text-muted'>
+              Chromosome: [{bundle.chromosome.join('')}] · {bundle.runtime_ms} ms · Items without a price default to RM 60.
+            </div>
+            <p className='text-xs text-muted'>{bundle.method}</p>
+          </div>
+        )}
+
         {candidates.length === 0 && <p className='text-sm text-muted'>Nothing saved yet.</p>}
         <div className='grid gap-3 sm:grid-cols-2'>
-          {candidates.map(c => (
-            <div key={c.id} className='flex items-center gap-3 rounded-lg border border-ink/10 p-2'>
-              <Thumb item={c} size='h-20 w-20' />
-              <div className='min-w-0 flex-1 text-sm'>
-                <div className='truncate font-medium'>{c.name}</div>
-                <div className='text-xs text-muted'>{c.brand ? `${c.brand} · ` : ''}{c.price ? `${c.price}` : 'no price'}</div>
-                <div className='mt-1 flex flex-wrap gap-1'>
-                  <Button variant='secondary' className='!px-2 !py-1 text-xs' onClick={() => void recheck(c)}>Check</Button>
-                  <Button variant='secondary' className='!px-2 !py-1 text-xs' onClick={() => void bought(c)}>I bought it</Button>
-                  <Button variant='ghost' className='!px-2 !py-1 text-xs' onClick={() => void dropIt(c)}>Remove</Button>
+          {candidates.map(c => {
+            const picked = bundle?.selected_ids.includes(c.id)
+            return (
+              <div
+                key={c.id}
+                className={`flex items-center gap-3 rounded-lg border p-2 ${picked ? 'border-green-600 bg-green-50/40' : 'border-ink/10'}`}
+              >
+                <Thumb item={c} size='h-20 w-20' />
+                <div className='min-w-0 flex-1 text-sm'>
+                  <div className='flex items-center gap-2'>
+                    <span className='truncate font-medium'>{c.name}</span>
+                    {picked && <span className='rounded-full bg-green-600 px-2 py-0.5 text-[10px] font-semibold text-white'>GA Pick</span>}
+                  </div>
+                  <div className='text-xs text-muted'>{c.brand ? `${c.brand} · ` : ''}{c.price ? `RM ${c.price}` : 'no price (uses RM 60)'}</div>
+                  <div className='mt-1 flex flex-wrap gap-1'>
+                    <Button variant='secondary' className='!px-2 !py-1 text-xs' onClick={() => void recheck(c)}>Check</Button>
+                    <Button variant='secondary' className='!px-2 !py-1 text-xs' onClick={() => void bought(c)}>I bought it</Button>
+                    <Button variant='ghost' className='!px-2 !py-1 text-xs' onClick={() => void dropIt(c)}>Remove</Button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       </Card>
+
     </div>
   )
 }

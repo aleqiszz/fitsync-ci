@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 
 const AI_TARGET = process.env.VITE_PROXY_AI_TARGET || 'http://127.0.0.1:8000'
 const DEV_SUPA_TARGET = process.env.VITE_PROXY_SUPABASE_TARGET || 'http://127.0.0.1:54321'
-const AI_PATHS = ['/health', '/embed', '/tag', '/shopping-check']
+const AI_PATHS = ['/health', '/embed', '/tag', '/shopping-check', '/shopping-optimize']
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
