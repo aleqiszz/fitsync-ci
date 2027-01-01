@@ -41,8 +41,8 @@ Wear Insights follows `POST /insights` -> `insights.usage_of()`, where the Part 
 | Current code | Replaced by |
 | --- | --- |
 | `DUP_COSINE = 0.88`, `SIMILAR_COSINE = 0.80` and the near-duplicate block in `shopping_check()` | Part 1 similarity model |
-| Score block in `shopping_check()` (starts at 50, verdict at 65 / 40) | `part2_fuzzy.fuzzy.shopping_check()` |
-| `status` in `usage_of()` (`NEW_DAYS`, `RARE_WINDOW`, `RARE_MAX_WEARS`, `RARE_MIN_OWNED_DAYS`) | `part2_fuzzy.fuzzy.neglect_check()` |
+| Score block in `shopping_check()` (starts at 50, verdict at 65 / 40) | `part2_fuzzy.fuzzy.shopping_check()` (done; old version kept as `shopping_check_rule()`) |
+| `status` in `usage_of()` (`NEW_DAYS`, `RARE_WINDOW`, `RARE_MAX_WEARS`, `RARE_MIN_OWNED_DAYS`) | `part2_fuzzy.fuzzy.neglect_check()` (done; old version kept as `usage_of_rule()`) |
 | Manual choice between "considering" items | Part 3 GA |
 
 ## How we work

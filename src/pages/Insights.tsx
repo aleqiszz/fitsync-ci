@@ -122,7 +122,7 @@ function Usage({ report, byId }: { report: InsightsReport; byId: Map<string, Ins
       <Card className='space-y-2'>
         <h2 className='font-semibold'>Worn rarely or never ({report.unworn.length})</h2>
         <p className='text-xs text-muted'>
-          &quot;Rarely&quot; means worn once or less in the last {s.window_days} days after you have owned it for 6 weeks or more. Pieces added in the last 30 days are not counted.
+          A fuzzy system weighs how often you wear each piece against how long you have owned it. Pieces that are still new are not flagged.
         </p>
         {report.unworn.length === 0 && <p className='text-sm text-green-700'>You wear everything you own. Nice.</p>}
         <div className='grid gap-2 md:grid-cols-2'>{report.unworn.map(c => <UsageRow key={c.item_id} c={c} byId={byId} showWhy />)}</div>

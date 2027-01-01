@@ -35,6 +35,9 @@ export interface UsageCard {
   of: number
   why?: string
   try_with?: string | null
+  neglect?: number            // 0-100 from the fuzzy Wear Insight FIS
+  neglect_label?: 'Active' | 'Watch' | 'Rarely worn'
+  rule_status?: 'new' | 'never' | 'rarely' | 'active'   // old fixed-threshold status, for comparison
 }
 export interface Gap {
   kind: 'missing' | 'basic' | 'formality' | 'color' | 'season' | 'size'
@@ -68,6 +71,9 @@ export interface ShoppingResult {
   partners_count: number
   new_outfits: number
   base_outfits: number
+  similarity?: number         // 0-1, input to the fuzzy Shopping FIS
+  rule_score?: number         // old point-based score, for comparison
+  rule_verdict?: 'buy' | 'maybe' | 'skip'
   duplicates: { item_id: string; level: 'duplicate' | 'similar'; similarity: number | null; status: string; total_wears: number }[]
   fills_gap: string | null
   price_note: { price: number; wears_per_year: number; cost_per_wear_year_one: number } | null
