@@ -50,7 +50,7 @@ similarity["high"] = fuzz.trimf(sim_u, [0.5, 1, 1])
 
 # Stylists' "three outfit" and "five outfit" rules: below 3 new outfits is low, 5 or more is fully high.
 versatility["low"] = fuzz.trimf(vers_u, [0, 0, 3])
-versatility["medium"] = fuzz.trimf(vers_u, [1, 3, 5])
+versatility["medium"] = fuzz.trimf(vers_u, [1, 3, 6])   # fades out by 6 so the score never drops as outfits rise
 versatility["high"] = fuzz.trapmf(vers_u, [3, 5, 10, 10])
 
 suitability["very_low"] = fuzz.trimf(suit_u, [0, 0, 25])
@@ -83,7 +83,7 @@ days = ctrl.Antecedent(days_u, "days_owned")
 neglect = ctrl.Consequent(negl_u, "neglect", defuzzify_method="centroid")
 
 wear_rate["rare"] = fuzz.trimf(rate_u, [0, 0, 1])
-wear_rate["occasional"] = fuzz.trimf(rate_u, [0.5, 2, 5])
+wear_rate["occasional"] = fuzz.trimf(rate_u, [0, 2, 5])   # starts at 0 so neglect never rises as wear rises
 wear_rate["frequent"] = fuzz.trapmf(rate_u, [3, 6, 8, 8])
 
 days["new"] = fuzz.trapmf(days_u, [0, 0, 7, 60])

@@ -41,15 +41,16 @@ Both functions are safe to call from FastAPI endpoints (a lock guards the shared
 
 The membership functions and rules are set by hand (expert-driven), then checked with data.
 
-- Versatility sets follow the stylists' "three outfit" and "five outfit" shopping rules: below 3 new outfits is low, 5 or more is fully high.
+- Versatility sets follow the stylists' "three outfit" and "five outfit" shopping rules: below 3 new outfits is low, 5 or more is fully high. Medium peaks at 3 and fades out by 6, so the score never drops as outfits rise.
 - A near-duplicate (high similarity) stays a poor buy even when it adds many outfits, following stylist advice to avoid buying what you already own.
 - The similarity sets overlap widely (medium 0.2 to 0.9, high from 0.5), so the score falls gradually instead of jumping at 0.80 or 0.88.
-- Wear sets follow the current app's 90-day window; "new" fades out by 60 days so a just-added item is not flagged.
+- Wear sets follow the current app's 90-day window; "new" fades out by 60 days so a just-added item is not flagged. "Occasional" starts at 0 wears, so neglect never rises as wear rises.
 
 ## Results on the Part 1 synthetic data
 
 - Shopping FIS: 7 Buy, 1 Maybe, 2 Skip for the 10 considering items.
 - Wear Insight FIS: 9 of 44 owned items labelled Rarely worn.
 - Stability: the largest score shift is 2.82 points per step (target: 3 or less). One extra outfit can move suitability by up to 28.7 points, because versatility is a whole number.
+- Direction checks: score never falls by more than 0.37 points as outfits rise, and neglect never rises by more than 0.55 points as wear rises; no verdict or label moves the wrong way.
 - Scenario agreement: 89.5% with the majority of the four members' blind labels (38 scenarios, 2 ties left out; target 80%).
   Before the expert-based changes it was 65.8%. The similarity sets were widened after seeing the labels, to keep the stability target, so new scenarios would be a fair final check.
