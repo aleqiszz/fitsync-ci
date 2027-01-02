@@ -22,6 +22,13 @@ if str(_FUZZY_DIR) not in sys.path:
     sys.path.insert(0, str(_FUZZY_DIR))
 import fuzzy  # noqa: E402
 
+# Part 3 genetic algorithm lives in ci/part3_ga/ga.py (one copy, shared with the CI notebooks)
+_GA_DIR = Path(__file__).resolve().parents[2] / 'ci' / 'part3_ga'
+if str(_GA_DIR) not in sys.path:
+    sys.path.insert(0, str(_GA_DIR))
+import ga  # noqa: E402
+
+
 # ---- thresholds (starting points) ----
 PAIR_OK = 72                 # color score at or above this counts as "goes with"
 FORMALITY_GAP_OK = 1         # dress codes more than 1 level apart do not go together
@@ -587,4 +594,108 @@ def shopping_check(candidate, items, wears=None, today=None):
         'similarity': round(sim, 2),
         'rule_score': base['score'], 'rule_verdict': base['verdict'],
         'method': 'Fuzzy logic (Mamdani) weighs similarity to what you own against how many new outfits the piece adds.',
+    }
+def _pairwise_similarity(candidates):
+    """Pairwise cosine similarity matrix (0..1) between candidate embeddings."""
+    n = len(candidates)
+    mat = np.zeros((n, n), dtype=float)
+    for i in range(n):
+        u = candidates[i].get('embedding')
+        if not u:
+            continue
+        for j in range(i + 1, n):
+            v = candidates[j].get('embedding')
+            if not v:
+                continue
+            sim = max(0.0, min(1.0, float(_cosine(u, v))))
+            mat[i, j] = sim
+            mat[j, i] = sim
+    return mat
+
+
+def optimize_shopping(candidates, items, wears=None, today=None, budget=150.0, max_picks=3, seed=42):
+    """Use the Part 3 Genetic Algorithm to pick the best subset of 'considering' items within budget."""
+    budget = float(budget)
+    max_picks = max(1, int(max_picks)) if max_picks is not None else 3
+
+    if not candidates:
+        return {
+            'selected_ids': [],
+            'selected_indices': [],
+            'chromosome': [],
+            'fitness': 0.0,
+            'total_cost': 0.0,
+            'budget': budget,
+            'max_picks': max_picks,
+            'within_budget': True,
+            'runtime_ms': 0.0,
+            'candidates': [],
+            'method': 'Genetic algorithm (binary chromosome, elitism, tournament selection).',
+        }
+
+    ids, vers_gains, gaps, suits, sims, prices = [], [], [], [], [], []
+    candidate_notes = []
+
+    for idx, c in enumerate(candidates):
+        sc = shopping_check(c, items, wears, today)
+        raw_price = c.get('price')
+        has_price = raw_price is not None and float(raw_price) > 0
+        price = float(raw_price) if has_price else float(ga.FALLBACK_PRICE_RM)
+        sim = float(sc['similarity']) if sc.get('similarity') is not None else float(_max_similarity(c, items))
+        item_id = str(c.get('id') or f'ITEM-{idx + 1:02d}')
+
+        ids.append(item_id)
+        vers_gains.append(float(sc.get('new_outfits') or 0.0))
+        gaps.append(1.0 if sc.get('fills_gap') else 0.0)
+        suits.append(float(sc.get('score') or 50.0))
+        sims.append(sim)
+        prices.append(price)
+
+        candidate_notes.append({
+            'id': item_id,
+            'name': c.get('name') or 'Untitled item',
+            'price': round(price, 2),
+            'used_fallback_price': not has_price,
+            'score': int(sc.get('score') or 0),
+            'verdict': sc.get('verdict', 'unknown'),
+            'new_outfits': int(sc.get('new_outfits') or 0),
+            'similarity': round(sim, 2),
+            'fills_gap': sc.get('fills_gap'),
+        })
+
+    arrays = {
+        'item_id': np.array(ids, dtype=object),
+        'versatility_gain': np.array(vers_gains, dtype=float),
+        'gap_closure': np.array(gaps, dtype=float),
+        'suitability': np.array(suits, dtype=float),
+        'similarity_score': np.array(sims, dtype=float),
+        'price': np.array(prices, dtype=float),
+    }
+
+    pairwise = _pairwise_similarity(candidates)
+    res = ga.run_ga(
+        arrays,
+        budget=budget,
+        max_picks=max_picks,
+        pairwise_sim=pairwise,
+        seed=seed,
+    )
+
+    selected_set = set(res['selected_items'])
+    total_cost = round(sum(prices[i] for i in res['selected_indices']), 2)
+    for note in candidate_notes:
+        note['selected'] = note['id'] in selected_set
+
+    return {
+        'selected_ids': list(res['selected_items']),
+        'selected_indices': [int(i) for i in res['selected_indices']],
+        'chromosome': [int(b) for b in res['chromosome']],
+        'fitness': round(float(res['fitness']), 4),
+        'total_cost': total_cost,
+        'budget': budget,
+        'max_picks': max_picks,
+        'within_budget': total_cost <= budget,
+        'runtime_ms': round(float(res['runtime_ms']), 2),
+        'candidates': candidate_notes,
+        'method': 'Part 3 Genetic Algorithm (binary chromosome, tournament selection, one-point crossover, bit-flip mutation, elitism) optimizes Part 2 fuzzy suitability, new outfits, gap closure, redundancy, and budget.',
     }

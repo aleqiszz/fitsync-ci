@@ -65,4 +65,24 @@ assert dup['verdict'] == 'skip' and dup['similarity'] == 1.0, dup['verdict']
 # the rule baselines still run on their own
 assert I.shopping_check_rule(black, W, WEARS, TODAY)['score'] == 95
 assert I.usage_of_rule(W, WEARS, I._day(TODAY))['b1']['status'] == 'rarely'
+# ---- Part 3 GA integration ----
+opt = I.optimize_shopping(
+    [
+        {'id': 'c1', 'name': 'White Tee', 'category': 'top', 'color': '#f5f5f5', 'price': 45},
+        {'id': 'c2', 'name': 'Black Pants', 'category': 'bottom', 'color': '#1a1a1a', 'price': 99.9},
+        {'id': 'c3', 'name': 'Expensive Coat', 'category': 'outerwear', 'color': '#1a1a1a', 'price': 500},
+    ],
+    W,
+    WEARS,
+    TODAY,
+    budget=150,
+    max_picks=2,
+)
+assert opt['within_budget'] is True
+assert opt['total_cost'] <= 150
+assert len(opt['chromosome']) == 3
+assert 'c3' not in opt['selected_ids']
+print('ga optimize ok:', opt['selected_ids'], opt['total_cost'], opt['fitness'])
+
+
 print('all insights tests passed')

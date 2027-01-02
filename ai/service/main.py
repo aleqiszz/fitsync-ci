@@ -100,6 +100,14 @@ class ShoppingRequest(BaseModel):
     wears: list[WearRow] = []
     today: str | None = None
 
+class OptimizeRequest(BaseModel):
+    candidates: list[InsightItem]
+    items: list[InsightItem]
+    wears: list[WearRow] = []
+    budget: float = 150.0
+    max_picks: int = 3
+    today: str | None = None
+
 
 def ask_llm(prompt: str, max_tokens: int = 400):
     """Use a configured chat provider for the optional natural-language insight."""
@@ -159,4 +167,16 @@ def shopping_check(req: ShoppingRequest):
         [item.model_dump() for item in req.items][:500],
         [wear.model_dump() for wear in req.wears][:5000],
         req.today,
+    )
+
+@app.post('/shopping-optimize')
+def shopping_optimize(req: OptimizeRequest):
+    """Pick the best bundle from the user's thinking-of-buying list within a budget."""
+    return insights.optimize_shopping(
+        [c.model_dump() for c in req.candidates][:50],
+        [item.model_dump() for item in req.items][:500],
+        [wear.model_dump() for wear in req.wears][:5000],
+        today=req.today,
+        budget=req.budget,
+        max_picks=req.max_picks,
     )

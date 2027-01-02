@@ -17,3 +17,4 @@ pytest
 
 scikit-fuzzy
 networkx
+pandas
