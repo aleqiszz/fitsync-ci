@@ -580,7 +580,12 @@ def shopping_check(candidate, items, wears=None, today=None):
     if base['verdict'] == 'unknown':
         return base
     sim = _max_similarity(candidate, items)
-    f = fuzzy.shopping_check(similarity=sim, versatility_gain=base['new_outfits'])
+    # Versatility = how many owned pieces it goes with, as in the stylists' "goes with three / five things you own"
+    # rules. For a top or bottom this equals the new outfits; for hats, shoes, jackets and dresses the old
+    # "new top+bottom outfits" count was often 0 even when the piece matched many things.
+    matches = base.get('matches_count', 0)
+    f = fuzzy.shopping_check(similarity=sim, versatility_gain=matches)
+    f['reason'] = f"{f['reason'].split(';')[0]}; goes with {matches} of your pieces." 
     score, verdict = int(round(f['suitability'])), f['verdict'].lower()
     has_dup = any(d['level'] == 'duplicate' for d in base['duplicates'])
     headline = {'buy': 'Good buy: it fits what you own.',
@@ -593,7 +598,7 @@ def shopping_check(candidate, items, wears=None, today=None):
         'reasons': [{'type': 'info', 'text': f['reason']}] + base['reasons'],
         'similarity': round(sim, 2),
         'rule_score': base['score'], 'rule_verdict': base['verdict'],
-        'method': 'Fuzzy logic (Mamdani) weighs similarity to what you own against how many new outfits the piece adds.',
+        'method': 'Fuzzy logic (Mamdani) weighs similarity to what you own against how many of your pieces it goes with.',
     }
 def _pairwise_similarity(candidates):
     """Pairwise cosine similarity matrix (0..1) between candidate embeddings."""

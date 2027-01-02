@@ -85,4 +85,11 @@ assert 'c3' not in opt['selected_ids']
 print('ga optimize ok:', opt['selected_ids'], opt['total_cost'], opt['fitness'])
 
 
+# a hat that goes with many pieces must not be skipped just because it adds no new top+bottom pairs
+def piece(i, cat, color, pat='plain'):
+    return {'id': i, 'name': i, 'category': cat, 'color': color, 'pattern': pat, 'formality_levels': [2, 3], 'season': 'all', 'wear_count': 1, 'created_at': '2026-01-01'}
+W3 = [piece('t1', 'top', '#1a1a1a', 'stripes'), piece('t2', 'top', '#f1e3d3'), piece('t3', 'top', '#6b4f3a'), piece('t4', 'top', '#ffffff', 'stripes'),
+      piece('b1', 'bottom', '#c8102e', 'floral'), piece('b2', 'bottom', '#ff8c00', 'check'), piece('d1', 'dress', '#000000')]
+hat = I.shopping_check({'category': 'accessory', 'subtype': 'hat', 'color': '#8e5bb5', 'pattern': 'plain', 'formality_levels': [2]}, W3, [], TODAY)
+assert hat['new_outfits'] == 0 and hat['matches_count'] >= 3 and hat['verdict'] in ('buy', 'maybe'), (hat['matches_count'], hat['verdict'])
 print('all insights tests passed')
